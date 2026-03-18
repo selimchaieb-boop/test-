@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SIAG - BNMP</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input { margin: 5px; }
+        table { border-collapse: collapse; margin-top: 20px; }
+        td, th { border: 1px solid black; padding: 8px; }
+        .ok { color: green; }
+        .danger { color: red; }
+    </style>
+</head>
+<body>
+
+<h1>Gestion des Articles</h1>
+
+<input id="sku" placeholder="SKU">
+<input id="stock" type="number" placeholder="Stock">
+<input id="transit" type="number" placeholder="Transit">
+<input id="reserve" type="number" placeholder="Réservé">
+<input id="seuil" type="number" placeholder="Seuil minimum">
+
+<button onclick="ajouterArticle()">Ajouter</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Stock</th>
+            <th>Transit</th>
+            <th>Réservé</th>
+            <th>Net</th>
+            <th>Seuil</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody id="tableArticles"></tbody>
+</table>
+
+<h2>Messages (Demandes d’achat)</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Quantité</th>
+            <th>Date</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody id="messages"></tbody>
+</table>
+
+<script>
+let articles = [];
+let messages = [];
+
+function ajouterArticle() {
+    let sku = document.getElementById("sku").value.trim();
+    let stock = Number(document.getElementById("stock").value) || 0;
+    let transit = Number(document.getElementById("transit").value) || 0;
+    let reserve = Number(document.getElementById("reserve").value) || 0;
+    let seuil = Number(document.getElementById("seuil").value) || 0;
+
+    if (!sku) {
+        alert("Entre un SKU !");
+        return;
+    }
+
+    let net = stock + transit - reserve;
+
+    let statut = "";
+    if (net >= seuil) {
+        statut = "OK";
+    } else {
+        statut = "À commander";
+
+        let quantite = (seuil - net) + 5;
+
+        messages.push({
+            sku: sku,
+            quantite: quantite,
+            date: new Date().toLocaleDateString(),
+            statut: "Brouillon"
+        });
+    }
+
+    articles.push({ sku, stock, transit, reserve, seuil, net, statut });
+
+    afficherArticles();
+    afficherMessages();
+}
+
+function afficherArticles() {
+    let table = document.getElementById("tableArticles");
+    table.innerHTML = "";
+
+    articles.forEach(a => {
+        let row = `
+            <tr>
+                <td>${a.sku}</td>
+                <td>${a.stock}</td>
+                <td>${a.transit}</td>
+                <td>${a.reserve}</td>
+                <td>${a.net}</td>
+                <td>${a.seuil}</td>
+                <td class="${a.statut === 'OK' ? 'ok' : 'danger'}">${a.statut}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+function afficherMessages() {
+    let table = document.getElementById("messages");
+    table.innerHTML = "";
+
+    messages.forEach(m => {
+        let row = `
+            <tr>
+                <td>${m.sku}</td>
+                <td>${m.quantite}</td>
+                <td>${m.date}</td>
+                <td>${m.statut}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+</script>
+
+</body>
+</html>
